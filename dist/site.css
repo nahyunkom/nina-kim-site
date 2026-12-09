@@ -19,3 +19,5 @@ body:has(.about-layer:not([hidden])) .home-header column-unit[slot="1"],body:has
 .marquee-group>a{display:block;flex-shrink:0;cursor:pointer}.marquee-group>a:focus-visible{outline-offset:-3px}
 
 .other-works,.other-works h2,.other-works a,.other-works span{color:#222}.other-works{display:block;position:relative;padding-bottom:6vw}.other-works-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:3vw 2vw}.other-works-grid a{min-width:0}.other-works h2{margin-bottom:2rem}@media(max-width:769px){.other-works-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}}
+.project-video video{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000;object-fit:contain}
+@media(max-width:769px){.project-video video{max-height:80svh}}
