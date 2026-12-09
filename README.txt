@@ -41,8 +41,3 @@ dist/site.css: independent layout implementation
 dist/site.js: sizing, marquee, navigation, image viewer
 asset-sources.json: original image and font source references
 .openai/hosting.json: private preview hosting configuration
-
-Font note (GitHub)
-- dist/assets/MonumentGrotesk.woff2 is NOT included in this repository because of
-  its Cargo-only license. Place a properly licensed copy at that path locally,
-  or the browser will fall back to another font.
