@@ -21,11 +21,11 @@ const headerObserver=new ResizeObserver(()=>root.style.setProperty('--shared-hea
 headerObserver.observe(sharedHeader);
 size();addEventListener('resize',size);
 const track=document.querySelector('.marquee-track'),group=document.querySelector('.marquee-group');
-for(let i=0;i<2;i++){const clone=group.cloneNode(true);clone.setAttribute('aria-hidden','true');clone.querySelectorAll('button').forEach(x=>x.tabIndex=-1);track.append(clone);}
+for(let i=0;i<2;i++){const clone=group.cloneNode(true);clone.setAttribute('aria-hidden','true');clone.querySelectorAll('button,a').forEach(x=>x.tabIndex=-1);track.append(clone);}
 let offset=0,last=0,dragging=false,lastX=0,inertia=0,dragDistance=0;const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const marquee=document.querySelector('.marquee');
-marquee.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;inertia=0;dragDistance=0;marquee.setPointerCapture(e.pointerId);});
-marquee.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX;lastX=e.clientX;offset-=dx;inertia=-dx;dragDistance+=Math.abs(dx);});
+marquee.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;inertia=0;dragDistance=0;});
+marquee.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX;lastX=e.clientX;offset-=dx;inertia=-dx;dragDistance+=Math.abs(dx);if(dragDistance>5)marquee.setPointerCapture(e.pointerId);});
 marquee.addEventListener('pointerup',()=>{dragging=false;});marquee.addEventListener('pointercancel',()=>{dragging=false;});
 marquee.addEventListener('click',e=>{if(dragDistance>5){e.preventDefault();e.stopPropagation();}},true);
 function tick(t){const dt=last?Math.min(t-last,64):0;if(!dragging&&!reduced.matches){offset+=dt/1000*42+inertia*dt/16.6667;inertia*=Math.pow(.95,dt/16.6667);}last=t;const width=group.getBoundingClientRect().width;if(width)offset=(offset%width+width)%width;track.style.transform=`translateX(${-offset}px)`;requestAnimationFrame(tick);}requestAnimationFrame(tick);
@@ -34,7 +34,7 @@ const originalProject=projectLayer.innerHTML;
 const originalText=[...projectLayer.querySelectorAll('.bodycopy-dark')].map(e=>e.innerHTML).join('<br>');
 const works=[...indexLayer.querySelectorAll('column-set')].filter(e=>e.querySelector('.work-image')).map((row,i)=>{
  const title=row.querySelector('.work-image').getAttribute('aria-label'),image=row.querySelector('img').getAttribute('src'),meta=row.querySelector('.caption-indented').innerHTML;
- const id=['wish-auction-house','memorive','gayageum-ensemble'][i]||'work-'+(i+1);
+ const id=['wish-auction-house','memorive','gayageum-ensemble','graphic-studies'][i]||'work-'+(i+1);
  row.querySelectorAll('a').forEach(a=>a.href='#'+id);return {id,title,image,meta};
 });
 function galleryMarkup(media,title){return '<section class="still-gallery" aria-label="Project image gallery" tabindex="0"><div class="gallery-heading"><span>SELECTED STILLS</span><span class="gallery-counter" aria-live="polite">01 / '+String(media.length).padStart(2,'0')+'</span></div><button class="zoom gallery-stage" data-image="'+media[0]+'" aria-label="Enlarge selected image"><img src="'+media[0]+'" alt="'+title+'"></button><div class="gallery-bottom-bar"><div class="gallery-thumbnails">'+media.map((src,i)=>'<button class="gallery-thumb" data-src="'+src+'" aria-label="Show image '+(i+1)+'" aria-pressed="'+(i===0)+'"><img src="'+src+'" alt="" loading="lazy"></button>').join('')+'</div><div class="gallery-arrows" '+(media.length===1?'hidden':'')+'><button data-step="-1" aria-label="Previous image">←</button><button data-step="1" aria-label="Next image">→</button></div></div></section>';}
@@ -44,6 +44,7 @@ projectLayer.addEventListener('keydown',e=>{const g=e.target.closest('.still-gal
 projectLayer.addEventListener('click',e=>{const button=e.target.closest('[data-film]');if(!button)return;const video=button.closest('.project-video');video.querySelector('iframe').src='https://www.youtube.com/embed/'+button.dataset.film+'?rel=0';video.querySelector('iframe').title=button.dataset.title+' — Gayageum Ensemble';video.querySelector('.film-external').href='https://www.youtube.com/watch?v='+button.dataset.film;video.querySelectorAll('[data-film]').forEach(b=>{const active=b===button;b.setAttribute('aria-pressed',String(active));b.querySelector('.film-state').textContent=active?'NOW SHOWING':'WATCH FILM';});});
 function renderProject(work){
  const descriptions={
+ 'graphic-studies':'A selection of graphic studies exploring composition, colour, and visual rhythm through a series of cards.<br><br>카드 형식으로 구성과 색채, 시각적 리듬을 탐구한 그래픽 작업입니다.',
  'wish-auction-house':'Wish Auction House brings generative AI and creative coding into an interactive installation. Built with p5.js, Node.js, and Socket.IO, the project connects digital imagery with a participatory spatial experience.<br><br>Wish Auction House는 생성형 AI와 크리에이티브 코딩을 결합한 인터랙티브 설치 작업입니다. p5.js, Node.js, Socket.IO를 활용해 디지털 이미지와 관객이 참여하는 공간 경험을 연결합니다.',
  'memorive':'Memorive explores the intersection of UI/UX design and AI through a digital application. Developed with React Native and Supabase, the project translates design ideas into an interactive digital experience.<br><br>Memorive는 UI/UX 디자인과 AI의 접점을 탐구하는 디지털 애플리케이션입니다. React Native와 Supabase를 활용하여 디자인 아이디어를 인터랙티브한 디지털 경험으로 구현합니다.'};
  const media=work.id==='gayageum-ensemble'?['assets/forest.png','assets/ink.png','assets/performance.jpg','assets/watercolor.png','assets/mountain.png']:[work.image];
